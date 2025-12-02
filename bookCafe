@@ -1,0 +1,282 @@
+create create database bookCafe;
+use bookCafe;
+
+create table Categories(
+  CategoryId varchar(20) primary key,
+  CategoryName varchar(30) not null unique
+);
+
+create table Publishers(
+  PublisherId varchar(30) primary key,
+  PublisherName varchar(40) not null
+);
+
+create table Books(
+  BookId varchar(20) primary key,
+  Title varchar(50) not null,
+  ISBN varchar(20) not null unique,
+  Publication_year year not null,
+  PublisherId varchar(30),
+  CategoryId varchar(20),
+  Author varchar(40) check (Author is not null),
+  foreign key(PublisherId) references Publishers(PublisherId) on delete cascade,
+  foreign key(CategoryId) references Categories(CategoryId) on delete cascade
+);
+
+create table Users(
+  UserId varchar(20) primary key,
+  UserName varchar(30) not null,
+  email varchar(30) not null unique,
+  phno varchar(10) not null unique
+);
+
+create table Borrowings(
+  BorrowId varchar(20) primary key,
+  UserId varchar(20),
+  BookId varchar(20),
+  BorrowDate date not null,
+  ReturnDate date not null,
+  foreign key(UserId) references Users(UserId) on delete cascade,
+  foreign key(BookId) references Books(BookId) on delete cascade
+);
+
+insert into Categories (CategoryId, CategoryName) values
+('cat01', 'Fiction'),
+('cat02', 'Non-Fiction'),
+('cat03', 'Science'),
+('cat04', 'Technology'),
+('cat05', 'History'),
+('cat06', 'Biography'),
+('cat07', 'Children'),
+('cat08', 'Mystery'),
+('cat09', 'Fantasy'),
+('cat10', 'Self-Help');
+
+insert into Publishers (PublisherId, PublisherName) values
+('pub01', 'Pearson'),
+('pub02', 'O''Reilly Media'),
+('pub03', 'Penguin Random House'),
+('pub04', 'HarperCollins'),
+('pub05', 'Macmillan'),
+('pub06', 'Hachette'),
+('pub07', 'Simon & Schuster'),
+('pub08', 'Wiley'),
+('pub09', 'Springer'),
+('pub10', 'Packt');
+
+insert into Books
+(BookId, Title, ISBN, Publication_year, PublisherId, CategoryId, Author)
+values
+('book01', 'Learning Java',               '978000000001', 2023, 'pub02', 'cat04', 'John Doe'),
+('book02', 'Advanced Selenium',           '978000000002', 2024, 'pub10', 'cat04', 'Jane Smith'),
+('book03', 'Data Structures in Java',     '978000000003', 2022, 'pub01', 'cat03', 'Alan Turing'),
+('book04', 'Mystery of the Old House',    '978000000004', 2019, 'pub03', 'cat08', 'Agatha Christie'),
+('book05', 'Fantasy Realms',              '978000000005', 2021, 'pub04', 'cat09', 'J.R.R. Tolkien'),
+('book06', 'History of Computing',        '978000000006', 2018, 'pub08', 'cat05', 'Martin Campbell-Kelly'),
+('book07', 'Biography of Ada Lovelace',   '978000000007', 2020, 'pub07', 'cat06', 'Ben Jones'),
+('book08', 'Children''s Tales',           '978000000008', 2023, 'pub06', 'cat07', 'Lucy Gray'),
+('book09', 'Scientific Java',             '978000000009', 2024, 'pub09', 'cat03', 'Grace Hopper'),
+('book10', 'Fictional Worlds',            '978000000010', 2022, 'pub03', 'cat01', 'Mary Shelley');
+
+insert into Users (UserId, UserName, email, phno) values
+('user01', 'alice',   'alice@example.com',   '9876543210'),
+('user02', 'bob',     'bob@example.com',     '9876543211'),
+('user03', 'charlie', 'charlie@example.com', '9876543212'),
+('user04', 'david',   'david@example.com',   '9876543213'),
+('user05', 'eve',     'eve@example.com',     '9876543214'),
+('user06', 'frank',   'frank@example.com',   '9876543215'),
+('user07', 'grace',   'grace@example.com',   '9876543216'),
+('user08', 'heidi',   'heidi@example.com',   '9876543217'),
+('user09', 'ivan',    'ivan@example.com',    '9876543218'),
+('user10','judy',     'judy@example.com',    '9876543219');
+
+insert into Borrowings
+(BorrowId, UserId, BookId, BorrowDate, ReturnDate)
+values
+('bor01', 'user01', 'book01', '2025-10-01', '2025-10-15'),
+('bor02', 'user01', 'book02', '2025-11-01', '2025-11-20'),
+('bor03', 'user02', 'book03', '2025-08-10', '2025-08-25'),
+('bor04', 'user02', 'book04', '2025-09-05', '2025-09-20'),
+('bor05', 'user03', 'book05', '2025-07-01', '2025-07-14'),
+('bor06', 'user04', 'book06', '2025-06-10', '2025-06-30'),
+('bor07', 'user05', 'book07', '2025-05-12', '2025-05-26'),
+('bor08', 'user06', 'book08', '2025-04-01', '2025-04-20'),
+('bor09', 'user07', 'book09', '2025-03-15', '2025-03-30'),
+('bor10','user08', 'book10', '2025-02-01', '2025-02-15');
+
+select * from Books;
+select * from Users;
+select * from Categories;
+select * from Publishers;
+select * from Borrowings;
+
+show tables;
+
+select c.CategoryId, c.CategoryName, count(b.BookId) as BookCount
+from Categories c
+left join Books b on c.CategoryId = b.CategoryId
+group by c.CategoryId, c.CategoryName
+having count(b.BookId) > 0;
+
+select b.*, p.PublisherName
+from Books b
+join Publishers p on b.PublisherId = p.PublisherId
+order by b.Publication_year desc;
+
+select u.UserId, u.UserName, count(br.BorrowId) as BorrowCount
+from Users u
+join Borrowings br on u.UserId = br.UserId
+group by u.UserId, u.UserName
+having count(br.BorrowId) > 1;
+
+select b.Title, b.Author, br.BorrowDate, br.ReturnDate
+from Books b
+join Borrowings br on b.BookId = br.BookId
+join Users u on br.UserId = u.UserId
+where lower(u.UserName) = 'alice';
+
+select p.PublisherName, count(b.BookId) as total_books
+from Publishers p
+left join Books b on p.PublisherId = b.PublisherId
+group by p.PublisherName
+order by p.PublisherName asc;
+
+create table Categories(
+  CategoryId varchar(20) primary key,
+  CategoryName varchar(30) not null unique
+);
+
+create table Publishers(
+  PublisherId varchar(30) primary key,
+  PublisherName varchar(40) not null
+);
+
+create table Books(
+  BookId varchar(20) primary key,
+  Title varchar(50) not null,
+  ISBN varchar(20) not null unique,
+  Publication_year year not null,
+  PublisherId varchar(30),
+  CategoryId varchar(20),
+  Author varchar(40) check (Author is not null),
+  foreign key(PublisherId) references Publishers(PublisherId) on delete cascade,
+  foreign key(CategoryId) references Categories(CategoryId) on delete cascade
+);
+
+create table Users(
+  UserId varchar(20) primary key,
+  UserName varchar(30) not null,
+  email varchar(30) not null unique,
+  phno varchar(10) not null unique
+);
+
+create table Borrowings(
+  BorrowId varchar(20) primary key,
+  UserId varchar(20),
+  BookId varchar(20),
+  BorrowDate date not null,
+  ReturnDate date not null,
+  foreign key(UserId) references Users(UserId) on delete cascade,
+  foreign key(BookId) references Books(BookId) on delete cascade
+);
+
+insert into Categories (CategoryId, CategoryName) values
+('cat01', 'Fiction'),
+('cat02', 'Non-Fiction'),
+('cat03', 'Science'),
+('cat04', 'Technology'),
+('cat05', 'History'),
+('cat06', 'Biography'),
+('cat07', 'Children'),
+('cat08', 'Mystery'),
+('cat09', 'Fantasy'),
+('cat10', 'Self-Help');
+
+insert into Publishers (PublisherId, PublisherName) values
+('pub01', 'Pearson'),
+('pub02', 'O''Reilly Media'),
+('pub03', 'Penguin Random House'),
+('pub04', 'HarperCollins'),
+('pub05', 'Macmillan'),
+('pub06', 'Hachette'),
+('pub07', 'Simon & Schuster'),
+('pub08', 'Wiley'),
+('pub09', 'Springer'),
+('pub10', 'Packt');
+
+insert into Books
+(BookId, Title, ISBN, Publication_year, PublisherId, CategoryId, Author)
+values
+('book01', 'Learning Java',               '978000000001', 2023, 'pub02', 'cat04', 'John Doe'),
+('book02', 'Advanced Selenium',           '978000000002', 2024, 'pub10', 'cat04', 'Jane Smith'),
+('book03', 'Data Structures in Java',     '978000000003', 2022, 'pub01', 'cat03', 'Alan Turing'),
+('book04', 'Mystery of the Old House',    '978000000004', 2019, 'pub03', 'cat08', 'Agatha Christie'),
+('book05', 'Fantasy Realms',              '978000000005', 2021, 'pub04', 'cat09', 'J.R.R. Tolkien'),
+('book06', 'History of Computing',        '978000000006', 2018, 'pub08', 'cat05', 'Martin Campbell-Kelly'),
+('book07', 'Biography of Ada Lovelace',   '978000000007', 2020, 'pub07', 'cat06', 'Ben Jones'),
+('book08', 'Children''s Tales',           '978000000008', 2023, 'pub06', 'cat07', 'Lucy Gray'),
+('book09', 'Scientific Java',             '978000000009', 2024, 'pub09', 'cat03', 'Grace Hopper'),
+('book10', 'Fictional Worlds',            '978000000010', 2022, 'pub03', 'cat01', 'Mary Shelley');
+
+insert into Users (UserId, UserName, email, phno) values
+('user01', 'alice',   'alice@example.com',   '9876543210'),
+('user02', 'bob',     'bob@example.com',     '9876543211'),
+('user03', 'charlie', 'charlie@example.com', '9876543212'),
+('user04', 'david',   'david@example.com',   '9876543213'),
+('user05', 'eve',     'eve@example.com',     '9876543214'),
+('user06', 'frank',   'frank@example.com',   '9876543215'),
+('user07', 'grace',   'grace@example.com',   '9876543216'),
+('user08', 'heidi',   'heidi@example.com',   '9876543217'),
+('user09', 'ivan',    'ivan@example.com',    '9876543218'),
+('user10','judy',     'judy@example.com',    '9876543219');
+
+insert into Borrowings
+(BorrowId, UserId, BookId, BorrowDate, ReturnDate)
+values
+('bor01', 'user01', 'book01', '2025-10-01', '2025-10-15'),
+('bor02', 'user01', 'book02', '2025-11-01', '2025-11-20'),
+('bor03', 'user02', 'book03', '2025-08-10', '2025-08-25'),
+('bor04', 'user02', 'book04', '2025-09-05', '2025-09-20'),
+('bor05', 'user03', 'book05', '2025-07-01', '2025-07-14'),
+('bor06', 'user04', 'book06', '2025-06-10', '2025-06-30'),
+('bor07', 'user05', 'book07', '2025-05-12', '2025-05-26'),
+('bor08', 'user06', 'book08', '2025-04-01', '2025-04-20'),
+('bor09', 'user07', 'book09', '2025-03-15', '2025-03-30'),
+('bor10','user08', 'book10', '2025-02-01', '2025-02-15');
+
+show tables;
+select * from Books;
+select * from Users;
+select * from Categories;
+select * from Publishers;
+select * from Borrowings;
+
+
+select c.CategoryId, c.CategoryName, count(b.BookId) as BookCount
+from Categories c
+left join Books b on c.CategoryId = b.CategoryId
+group by c.CategoryId, c.CategoryName
+having count(b.BookId) > 0;
+
+select b.*, p.PublisherName
+from Books b
+join Publishers p on b.PublisherId = p.PublisherId
+order by b.Publication_year desc;
+
+select u.UserId, u.UserName, count(br.BorrowId) as BorrowCount
+from Users u
+join Borrowings br on u.UserId = br.UserId
+group by u.UserId, u.UserName
+having count(br.BorrowId) > 1;
+
+select b.Title, b.Author, br.BorrowDate, br.ReturnDate
+from Books b
+join Borrowings br on b.BookId = br.BookId
+join Users u on br.UserId = u.UserId
+where lower(u.UserName) = 'alice';
+
+select p.PublisherName, count(b.BookId) as total_books
+from Publishers p
+left join Books b on p.PublisherId = b.PublisherId
+group by p.PublisherName
+order by p.PublisherName asc;
